@@ -1,0 +1,37 @@
+name: Pipeline CI/CD - Infraestrutura Agil
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build e relogio
+        run: |
+          echo "Executando build da aplicacao..."
+          python3 relogio.py
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes automatizados
+        run: |
+          echo "Executando testes..."
+          python3 plot_simples_grafico.py
+          sh notificacaoSucesso.sh
+      - name: Notificacao em caso de falha
+        if: failure()
+        run: sh notificacaoFalha.sh
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simular deploy com Dockerfile
+        run: |
+          test -f Dockerfile
+          echo "Dockerfile validado. Simulando envio para o Docker Hub..."
